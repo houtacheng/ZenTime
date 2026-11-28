@@ -1,4 +1,12 @@
 const $=id=>document.getElementById(id); let state
+function syncFinishedText(s) {
+  if (document.activeElement !== $('finishedText')) $('finishedText').value = s.finishedText ?? '時間到'
+  $('changeTextOnFinish').checked = !!s.changeTextOnFinish
+}
+$('changeTextOnFinish').onchange = () => set('changeTextOnFinish', $('changeTextOnFinish').checked)
+$('finishedText').oninput = () => set('finishedText', $('finishedText').value)
+meditation.onState(syncFinishedText)
+meditation.getState().then(syncFinishedText)
 for(const m of [3,5,7,10,15,20]){const b=document.createElement('button');b.className='preset';b.dataset.minutes=m;b.textContent=`${m} 分鐘`;b.onclick=()=>meditation.command('duration',m);$('presets').append(b)}
 const set=(key,value)=>meditation.command('set',{[key]:value})
 function bindCheck(id,key=id){$(id).onchange=e=>set(key,e.target.checked)}

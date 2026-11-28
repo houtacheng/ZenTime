@@ -30,6 +30,7 @@ const defaults = {
   progressStyle: 'ring', progressMode: 'fill', progressDirection: 'forward', progressSize: 25, progressStart: '#20d760', progressEnd: '#e4bd55',
   background: '#000000', background2: '#17241d', gradient: false, backgroundImage: '', backgroundVideo: '',
   backgroundSlots: { video: ['', ''], image: ['', ''] },
+  changeTextOnFinish: false, finishedText: '時間到',
   alwaysOnTop: false,
   silent: false, musicEnabled: false, musicMode: 'single',
   opening: { url: mediaUrl('磬聲.m4a'), volume: 30, fadeIn: true, fadeOut: true, duration: 8 },

@@ -27,6 +27,7 @@ const state = {
   progressStyle: 'ring', progressMode: 'fill', progressDirection: 'forward', progressSize: 25, progressStart: '#32d05b', progressEnd: '#e3c767',
   background: '#000000', background2: '#123326', gradient: false, backgroundImage: '', backgroundVideo: '',
   backgroundSlots: { video: ['', ''], image: ['', ''] },
+  changeTextOnFinish: false, finishedText: '時間到',
   participantVisible: true, alwaysOnTop: false, silent: false, musicEnabled: false,
   opening: { file: '', volume: 30, fadeIn: true, fadeOut: true },
   music: { file: '', files: [], mode: 'single', volume: 30, fadeIn: true, fadeOut: true },
@@ -55,7 +56,7 @@ let fontRecordCache = null
 const updatePreferencesPath = () => path.join(app.getPath('userData'), 'update-preferences.json')
 const defaultSettingsPath = () => path.join(app.getPath('userData'), 'default-settings.json')
 const defaultSettingKeys = [
-  'selectedMinutes', 'text', 'showText', 'textFont', 'textSize', 'textColor', 'textPosition',
+  'selectedMinutes', 'text', 'changeTextOnFinish', 'finishedText', 'showText', 'textFont', 'textSize', 'textColor', 'textPosition',
   'showClock', 'clock24', 'clockFont', 'clockSize', 'clockPosition',
   'showCountdown', 'countdownFont', 'countdownSize', 'countdownPosition',
   'progressStyle', 'progressMode', 'progressDirection', 'progressSize', 'progressStart', 'progressEnd',
