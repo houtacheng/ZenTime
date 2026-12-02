@@ -447,6 +447,33 @@ async function api(req,res,url) {
     // 瀏覽器做不到作業系統層級的視窗置頂。這支保持存在只是為了不讓 Companion 收到 404
     // 而把整條連線標成失敗；狀態固定是 false，按鈕不會亮起來謊稱畫面已置頂。
     else if(p==='/api/toggle-always-on-top'){state.alwaysOnTop=false}
+    else if(slotRoute && !slotRoute[3] && req.method==='DELETE'){
+      const [,kind,index] = slotRoute, slot = Number(index)-1
+      const previous = state.backgroundSlots[kind][slot]
+      const active = [state.backgroundVideo,state.backgroundImage]
+      state.backgroundSlots[kind][slot] = ''
+      if(state.backgroundVideo === previous) state.backgroundVideo = ''
+      if(state.backgroundImage === previous) state.backgroundImage = ''
+      if(!save()){
+        state.backgroundSlots[kind][slot] = previous
+        ;[state.backgroundVideo,state.backgroundImage] = active
+        return json(res,{error:'無法儲存刪除設定'},500)
+      }
+      broadcast()
+      // Only archive local background files no longer referenced by any slot.
+      const referenced = [...Object.values(state.backgroundSlots).flat(),state.backgroundVideo,state.backgroundImage]
+      if(previous && !referenced.includes(previous)){
+        const name = previous.slice('/media/'.length)
+        if(previous.startsWith('/media/') && name === path.basename(name) &&
+          /^background-(?:video|image)(?:-[12]-[a-f0-9-]+)?\.(?:mp4|webm|mov|m4v|png|jpg|jpeg|webp)$/.test(name)){
+          try{
+            const trash = path.join(DATA_DIR,'background-trash')
+            await fs.promises.mkdir(trash,{recursive:true})
+            await fs.promises.rename(path.join(MEDIA_DIR,name),path.join(trash,randomUUID()+'-'+name))
+          }catch(error){if(error.code!=='ENOENT')console.warn('背景已從儲存槽移除，檔案保留：',error.message)}
+        }
+      }
+    }
     else if(slotRoute && req.method==='POST'){
       const [, kind, index, selecting] = slotRoute
       const slot = Number(index) - 1, slots = state.backgroundSlots[kind]

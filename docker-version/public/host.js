@@ -35,6 +35,24 @@ for (const kind of ['video','image']) for (const slot of [1,2]) {
   card.className = 'position-card background-slot'
   card.innerHTML = '<button type="button" disabled><span class="background-slot-preview">尚未上傳</span><strong></strong></button><input type="file"><output class="background-slot-status muted" aria-live="polite"></output>'
   const [button, input, status] = card.children
+  const remove = document.createElement('button')
+  remove.type = 'button'
+  remove.className = 'danger'
+  remove.textContent = '刪除' + label
+  remove.disabled = true
+  remove.onclick = async () => {
+    if(!confirm('確定刪除' + label + '？若正在使用，會切回背景色。')) return
+    remove.disabled = true
+    try {
+      const response = await fetch(endpoint, {method:'DELETE'})
+      const result = await response.json()
+      if(!response.ok) throw Error(result.error || response.status)
+      render(result)
+      status.textContent = '已刪除'
+    } catch(error) { status.textContent = error.message }
+    finally { remove.disabled = !state.backgroundSlots?.[kind]?.[slot-1] }
+  }
+  card.append(remove)
   const [preview, title] = button.children
   title.textContent = label
   input.setAttribute('aria-label', '上傳' + label)
@@ -54,7 +72,7 @@ for (const kind of ['video','image']) for (const slot of [1,2]) {
     } catch(error) { status.textContent = error.message }
     finally { input.disabled = false; input.value = '' }
   }
-  backgroundSlots.push({kind, slot, label, title, button, preview, url: ''})
+  backgroundSlots.push({kind, slot, label, title, button, preview, remove, url: ''})
   $('backgroundSlots').append(card)
 }
 function syncBackgroundSlots(s) {
@@ -64,6 +82,7 @@ function syncBackgroundSlots(s) {
     const active = !!url && (kind === 'video' ? s.backgroundVideo === url : !s.backgroundVideo && s.backgroundImage === url)
     title.textContent = label + (active ? '・使用中' : '')
     button.disabled = !url
+    item.remove.disabled = !url
     button.classList.toggle('selected', active)
     button.setAttribute('aria-pressed', String(active))
     if (item.url === url) continue

@@ -23,6 +23,17 @@ for (const kind of ['video', 'image']) for (const slot of [0, 1]) {
   card.className = 'background-slot'
   card.innerHTML = '<button disabled><span class="background-preview">尚未匯入</span><strong></strong></button><button>匯入檔案…</button>'
   const [select, load] = card.children, [preview, title] = select.children
+  const remove = document.createElement('button')
+  remove.textContent = '刪除' + label
+  remove.disabled = true
+  remove.onclick = async () => {
+    if(!confirm('確定刪除' + label + '？若正在使用，會切回背景色。')) return
+    remove.disabled = true
+    try { await meditation.deleteBackground(kind,slot) }
+    catch(error){ alert(error.message) }
+    finally { remove.disabled = !state.backgroundSlots[kind][slot] }
+  }
+  card.append(remove)
   title.textContent = label
   load.setAttribute('aria-label', '匯入' + label)
   select.onclick = () => meditation.selectBackground(kind, slot).catch(error => alert(error.message))
@@ -32,7 +43,7 @@ for (const kind of ['video', 'image']) for (const slot of [0, 1]) {
     catch (error) { alert(error.message) }
     finally { load.disabled = false }
   }
-  backgroundSlots.push({ kind, slot, label, select, preview, title, url: '' })
+  backgroundSlots.push({ kind, slot, label, select, preview, title, remove, url: '' })
   $('backgroundSlots').append(card)
 }
 function paintBackgroundSlots(s) {
@@ -42,6 +53,7 @@ function paintBackgroundSlots(s) {
     const active = !!url && url === (kind === 'video' ? s.backgroundVideo : s.backgroundImage)
     title.textContent = label + (active ? '・使用中' : '')
     select.disabled = !url
+    item.remove.disabled = !url
     select.classList.toggle('active', active)
     select.setAttribute('aria-pressed', String(active))
     if (item.url === url) continue

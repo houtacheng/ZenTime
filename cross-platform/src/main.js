@@ -105,6 +105,29 @@ function saveDefaultFields(fields) {
   writeDefaults({ ...existing, ...Object.fromEntries(fields.map(key => [key, snapshot[key]])) })
 }
 const backgroundFields = ['backgroundImage', 'backgroundVideo', 'backgroundSlots']
+async function deleteBackground(kind, slot) {
+  if (!['video','image'].includes(kind) || ![0,1].includes(slot)) throw Error('無效的儲存槽')
+  const previous = state.backgroundSlots[kind][slot]
+  const active = [state.backgroundVideo,state.backgroundImage]
+  state.backgroundSlots[kind][slot] = ''
+  if(previous && state.backgroundVideo === previous) state.backgroundVideo = ''
+  if(previous && state.backgroundImage === previous) state.backgroundImage = ''
+  try { saveDefaultFields(backgroundFields) }
+  catch(error){
+    state.backgroundSlots[kind][slot] = previous
+    ;[state.backgroundVideo,state.backgroundImage] = active
+    throw error
+  }
+  broadcast()
+  if(previous && ![...Object.values(state.backgroundSlots).flat(),state.backgroundVideo,state.backgroundImage].includes(previous)){
+    try{
+      const file = require('node:url').fileURLToPath(previous)
+      const dir = path.join(app.getPath('userData'),'background-media')
+      if(path.dirname(file) === dir && /^(video|image)-[01]-/.test(path.basename(file))) await shell.trashItem(file)
+    }catch(error){ console.warn('背景已移除，原檔保留：',error.message) }
+  }
+  return true
+}
 function selectBackground(kind, slot) {
   const url = kind ? state.backgroundSlots[kind][slot] : ''
   if (kind && !url) return false
@@ -684,6 +707,7 @@ ipcMain.handle('background:select', (_e, kind, slot) => {
   if (kind !== null && (!['video', 'image'].includes(kind) || ![0, 1].includes(slot))) throw Error('無效的儲存槽')
   return selectBackground(kind, slot)
 })
+ipcMain.handle('background:delete', (_e, kind, slot) => deleteBackground(kind, slot))
 ipcMain.handle('background:store', async (_e, kind, slot) => {
   if (!['video', 'image'].includes(kind) || ![0, 1].includes(slot)) throw Error('無效的儲存槽')
   const extensions = kind === 'video' ? ['mp4', 'webm', 'mov', 'm4v'] : ['png', 'jpg', 'jpeg', 'webp', 'bmp']
